@@ -1,0 +1,24 @@
+[Unit]
+Description=llama.cpp Home Assistant Inference Server (Ryzen 5 PRO 5650GE)
+# User unit: no network ordering needed — binding 0.0.0.0 does not require the network stack.
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/llama.cpp
+Environment=GGML_VK_VISIBLE_DEVICES=0
+ExecStart=/opt/llama.cpp/build-vk/bin/llama-server \
+  -m /opt/models/Qwen3.5-2B-Q4_K_M.gguf \
+  --alias home-assistant \
+  --host 0.0.0.0 --port 8080 \
+  --ctx-size 16384 --parallel 1 \
+  -fa on -ctk q8_0 -ctv q8_0 \
+  --jinja --metrics --reasoning off \
+  -t 6 -ngl 99
+# NOTE: --cache-reuse 256 is deliberately omitted. Qwen3.5 uses MROPE (n_pos_per_embd() > 1),
+# so llama_memory_can_shift() is false and cache_reuse is unsupported by this model.
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=default.target

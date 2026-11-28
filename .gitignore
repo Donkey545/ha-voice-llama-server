@@ -1,0 +1,24 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# Model weights (large, not source)
+*.gguf
+models/
+
+# Logs and runtime output
+*.log
+logs/
+*.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editor / OS noise
+.DS_Store
+*.swp

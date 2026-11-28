@@ -1,0 +1,36 @@
+[Unit]
+Description=llama.cpp Home Assistant Inference Server (Ryzen 5 PRO 5650GE)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=llama
+Group=llama
+SupplementaryGroups=render
+WorkingDirectory=/opt/llama.cpp
+Environment=GGML_VK_VISIBLE_DEVICES=0
+CacheDirectory=llama
+Environment=HOME=/var/cache/llama
+Environment=MESA_SHADER_CACHE_DIR=/var/cache/llama
+ExecStart=/opt/llama.cpp/build-vk/bin/llama-server \
+  -m /opt/models/Qwen3.5-2B-Q4_K_M.gguf \
+  --alias home-assistant \
+  --host 0.0.0.0 --port 8080 \
+  --ctx-size 16384 --parallel 1 \
+  -fa on -ctk q8_0 -ctv q8_0 \
+  --jinja --metrics --reasoning off \
+  -t 6 -ngl 99
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+
+# Hardening: read-only server, nothing to write
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+# Do NOT add PrivateDevices=yes — it would hide /dev/dri and /dev/kfd
+
+[Install]
+WantedBy=multi-user.target
