@@ -118,10 +118,27 @@ With the server running on `127.0.0.1:8080`:
 python3 fixtures/eval_ha.py
 ```
 
-It warms the static prefix, then checks 5 Home Assistant utterances against
+It warms the static prefix, then checks 8 Home Assistant utterances against
 expected tool calls and reports accuracy and average warm latency.
 `fixtures/ha_prompt.json` is the full base payload (system prompt, entity list,
 and tool schemas).
+
+**The eval scores 7/8 on its own.** The remaining case is reachable only with
+the recommended instruction prompt, documented (with the verbatim text) in
+[`docs/HA-INSTRUCTIONS.md`](docs/HA-INSTRUCTIONS.md).
+
+## Home Assistant instructions (required for 8/8)
+
+The conversation agent must have the instruction block from
+[`docs/HA-INSTRUCTIONS.md`](docs/HA-INSTRUCTIONS.md) pasted into Home
+Assistant's **LLM instructions** field. Without it the model emits
+`HassLightSet` with a single entity name for area commands — the behaviour that
+caused the original 8-call tool loop — and the eval scores **7/8**. With the
+prompt it scores **8/8**, stable across two runs.
+
+Note that `fixtures/ha_prompt.json` snapshots HA's *default* prompt and does not
+contain this block, so a passing eval without it is not evidence of production
+quality.
 
 ## Layout
 
@@ -139,6 +156,7 @@ and tool schemas).
 ├── fixtures/
 │   ├── ha_prompt.json                    # HA system prompt + tool schemas
 │   └── eval_ha.py                        # tool-call accuracy + latency eval
-└── docs/
-    └── TUNING.md                         # measured findings and reasoning
+├── docs/
+│   ├── HA-INSTRUCTIONS.md                # required HA LLM instruction prompt
+│   └── TUNING.md                         # measured findings and reasoning
 ```
