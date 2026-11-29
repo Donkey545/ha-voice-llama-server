@@ -9,7 +9,7 @@ Environment=GGML_VK_VISIBLE_DEVICES=0
 ExecStart=/opt/llama.cpp/build-vk/bin/llama-server \
   -m /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf \
   --alias home-assistant \
-  --host 0.0.0.0 --port 8080 \
+  --host 0.0.0.0 --port 8090 \
   --ctx-size 16384 --parallel 1 \
   -fa on -ctk q8_0 -ctv q8_0 \
   --jinja --metrics --reasoning off \

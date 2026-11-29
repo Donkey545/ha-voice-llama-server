@@ -19,7 +19,7 @@ records the numbers behind it.
 | Model | Qwen3.5-2B-MTP Q4_K_M |
 | Backend | Vulkan (`-ngl 99`), CPU kernels `-march=znver3` |
 
-The server listens on `0.0.0.0:8080`; Home Assistant on a separate LAN host
+The server listens on `0.0.0.0:8090`; Home Assistant on a separate LAN host
 connects over HTTP.
 
 ## Service flags
@@ -28,7 +28,7 @@ connects over HTTP.
 llama-server
   -m /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf
   --alias home-assistant
-  --host 0.0.0.0 --port 8080
+  --host 0.0.0.0 --port 8090
   --ctx-size 16384 --parallel 1
   -fa on -ctk q8_0 -ctv q8_0
   --jinja --metrics --reasoning off
@@ -140,7 +140,7 @@ Thermal/power sampling:
 
 ## Run the eval
 
-With the server running on `127.0.0.1:8080`:
+With the server running on `127.0.0.1:8090`:
 
 ```bash
 python3 fixtures/eval_ha.py
