@@ -16,7 +16,7 @@ records the numbers behind it.
 | CPU / APU | AMD Ryzen 5 PRO 5650GE (Cezanne, 6C/12T Zen 3) |
 | iGPU | Radeon RX Vega 7, `gfx90c` (GCN5, 7 CUs) |
 | Memory | 64 GB dual-channel DDR4-3200 |
-| Model | Qwen3.5-2B Q4_K_M |
+| Model | Qwen3.5-2B-MTP Q4_K_M |
 | Backend | Vulkan (`-ngl 99`), CPU kernels `-march=znver3` |
 
 The server listens on `0.0.0.0:8080`; Home Assistant on a separate LAN host
@@ -26,18 +26,41 @@ connects over HTTP.
 
 ```
 llama-server
-  -m /opt/models/Qwen3.5-2B-Q4_K_M.gguf
+  -m /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf
   --alias home-assistant
   --host 0.0.0.0 --port 8080
   --ctx-size 16384 --parallel 1
   -fa on -ctk q8_0 -ctv q8_0
   --jinja --metrics --reasoning off
+  --spec-type draft-mtp
+  -md /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf
+  --spec-draft-n-max 3
+  --no-spec-draft-backend-sampling
   -t 6 -ngl 99
 ```
 
 Why these exact values (Vulkan over CPU, `-t 6` not `-t 12`, q8_0 KV requiring
 flash attention, and why `--cache-reuse` is deliberately absent) is documented
 in [`docs/TUNING.md`](docs/TUNING.md).
+
+### MTP speculative decoding
+
+Decode runs through the model's trained MTP head: **1.34x** greedy, **~1.17x** at
+Home Assistant's temperature 0.7, and median tool-call latency **1,500 ms →
+966 ms** with unchanged accuracy.
+
+Two parts are mandatory and neither is optional machinery you can skip:
+
+- **The MTP GGUF** (`Qwen3.5-2B-MTP-Q4_K_M.gguf`, 25 blocks, 4 `nextn` tensors).
+  The plain `Qwen3.5-2B-Q4_K_M.gguf` has **0 nextn tensors**, so `draft-mtp` has
+  nothing to draft with.
+- **`--no-spec-draft-backend-sampling`.** The default backend sampling costs
+  ~17% (25.71 vs 41.35 t/s) — worse than no speculation. On this 7-CU part the
+  host-side sampler is the bottleneck, not the draft pass.
+
+Do not raise `--spec-draft-n-max` above 3: 6 measures **0.84x** (slower than
+baseline). Full sweep, the losing classic 0.8B draft result, and the
+transfer/eval evidence are in [`docs/MTP.md`](docs/MTP.md).
 
 ## Build
 
@@ -71,6 +94,11 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now llama-server.service
 sudo systemctl status llama-server.service
 ```
+
+This unit is the **target MTP configuration** (`Qwen3.5-2B-MTP-Q4_K_M.gguf` plus
+the spec flags). The unit currently installed in `/etc` still points at the
+non-MTP model until this copy is applied; see [`docs/MTP.md`](docs/MTP.md) for
+what changes and how to verify it afterwards.
 
 The unit runs as a dedicated system user `llama`. Create it if missing:
 
@@ -147,7 +175,7 @@ quality.
 ├── README.md
 ├── .gitignore
 ├── systemd/
-│   ├── llama-server.service              # system unit (verbatim from /etc)
+│   ├── llama-server.service              # system unit (target MTP config)
 │   └── llama-server.service.user.example # rootless user unit
 ├── scripts/
 │   ├── build-llama.sh                    # reproducible znver3 + Vulkan build
@@ -158,5 +186,6 @@ quality.
 │   └── eval_ha.py                        # tool-call accuracy + latency eval
 ├── docs/
 │   ├── HA-INSTRUCTIONS.md                # required HA LLM instruction prompt
+│   ├── MTP.md                            # speculative decoding results and flags
 │   └── TUNING.md                         # measured findings and reasoning
 ```
