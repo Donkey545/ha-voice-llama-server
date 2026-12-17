@@ -1,5 +1,5 @@
 {
-  "model": "qwen3.5-4b",
+  "model": "home-assistant",
   "temperature": 0.0,
   "chat_template_kwargs": {
     "enable_thinking": false
@@ -7,7 +7,7 @@
   "messages": [
     {
       "role": "system",
-      "content": "You are a voice assistant for Home Assistant.\nAnswer questions about the world truthfully.\nAnswer in plain text. Keep it simple and to the point.\nWhen controlling a device, prefer passing just name and domain. When controlling an area, prefer passing just area name and domain. When a user asks to turn on all devices of a specific type, ask user to specify an area, unless there is only one device of that type.\nStatic Context: An overview of the areas and the devices in this smart home:\n- names: Office Desk Lamp\n  domain: light\n  area: Office\n- names: Office Overhead Lights\n  domain: light\n  area: Office\n- names: Kitchen Pendant Lights\n  domain: light\n  area: Kitchen\n- names: Living Room Floor Lamp\n  domain: light\n  area: Living Room\n- names: Main Thermostat\n  domain: climate\n  area: Hallway\n- names: Front Door Lock\n  domain: lock\n  area: Entryway\n- names: Garage Door\n  domain: cover\n  area: Garage\n"
+      "content": "You are a voice assistant for Home Assistant.\nAnswer questions about the world truthfully.\nAnswer in plain text. Keep it simple and to the point.\nWhen controlling a device, prefer passing just name and domain. When controlling an area, prefer passing just area name and domain. When a user asks to turn on all devices of a specific type, ask user to specify an area, unless there is only one device of that type.\nStatic Context: An overview of the areas and the devices in this smart home:\n- names: Office Desk Lamp\n  domain: light\n  area: Office\n- names: Office Overhead Lights\n  domain: light\n  area: Office\n- names: Kitchen Pendant Lights\n  domain: light\n  area: Kitchen\n- names: Living Room Floor Lamp\n  domain: light\n  area: Living Room\n- names: Main Thermostat\n  domain: climate\n  area: Hallway\n- names: Front Door Lock\n  domain: lock\n  area: Entryway\n- names: Garage Door\n  domain: cover\n  area: Garage\n- names: Loft Overhead Lights\n  domain: light\n  area: Loft\n- names: Loft Desk Lamp\n  domain: light\n  area: Loft\n- names: Loft Shelf Light\n  domain: light\n  area: Loft\n"
     },
     {
       "role": "user",
@@ -24,10 +24,12 @@
           "type": "object",
           "properties": {
             "name": {
-              "type": "string"
+              "type": "string",
+              "description": "Single device name only. Omit this whenever the user named a room: name and area are an AND, so sending both controls one device only."
             },
             "area": {
-              "type": "string"
+              "type": "string",
+              "description": "Room or area name. For a room-wide command send area and domain only, with no name."
             },
             "floor": {
               "type": "string"
@@ -57,10 +59,12 @@
           "type": "object",
           "properties": {
             "name": {
-              "type": "string"
+              "type": "string",
+              "description": "Single device name only. Omit this whenever the user named a room: name and area are an AND, so sending both controls one device only."
             },
             "area": {
-              "type": "string"
+              "type": "string",
+              "description": "Room or area name. For a room-wide command send area and domain only, with no name."
             },
             "floor": {
               "type": "string"
@@ -85,23 +89,47 @@
       "type": "function",
       "function": {
         "name": "HassLightSet",
-        "description": "Sets the brightness percentage or color of a light.",
+        "description": "Sets the brightness percentage, colour, or colour temperature of a light. For warm white use temperature 2700, soft white 3000, daylight 5000. There is no 'warm white' colour name.",
         "parameters": {
           "type": "object",
           "properties": {
             "name": {
-              "type": "string"
+              "type": "string",
+              "description": "Single device name only. Omit this whenever the user named a room: name and area are an AND, so sending both controls one device only."
             },
             "area": {
-              "type": "string"
+              "type": "string",
+              "description": "Room or area name. For a room-wide command send area and domain only, with no name."
             },
             "brightness": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 100,
+              "description": "Brightness as a percentage: 0 = off, 100 = full."
+            },
+            "temperature": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 6500,
+              "description": "Colour temperature in kelvin for white shades: 2700 warm white, 3000 soft white, 5000 daylight."
             },
             "color": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "red",
+                "orange",
+                "yellow",
+                "green",
+                "cyan",
+                "blue",
+                "purple",
+                "pink",
+                "white",
+                "ivory",
+                "gold",
+                "silver"
+              ],
+              "description": "CSS colour name. Accepts only these values. Use temperature for warm/soft/cool whites — there is no 'warm white' colour."
             }
           }
         }
