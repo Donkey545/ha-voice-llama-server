@@ -25,11 +25,11 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "Single device name only. Omit this whenever the user named a room: name and area are an AND, so sending both controls one device only."
+              "description": "Entity name or alias of a specific device."
             },
             "area": {
               "type": "string",
-              "description": "Room or area name. For a room-wide command send area and domain only, with no name."
+              "description": "Area or room name."
             },
             "floor": {
               "type": "string"
@@ -60,11 +60,11 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "Single device name only. Omit this whenever the user named a room: name and area are an AND, so sending both controls one device only."
+              "description": "Entity name or alias of a specific device."
             },
             "area": {
               "type": "string",
-              "description": "Room or area name. For a room-wide command send area and domain only, with no name."
+              "description": "Area or room name."
             },
             "floor": {
               "type": "string"
@@ -95,11 +95,11 @@
           "properties": {
             "name": {
               "type": "string",
-              "description": "Single device name only. Omit this whenever the user named a room: name and area are an AND, so sending both controls one device only."
+              "description": "Entity name or alias of a specific device."
             },
             "area": {
               "type": "string",
-              "description": "Room or area name. For a room-wide command send area and domain only, with no name."
+              "description": "Area or room name."
             },
             "brightness": {
               "type": "integer",
