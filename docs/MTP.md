@@ -81,17 +81,18 @@ between draft and verification passes. On a 7-CU part the draft forward pass is
 cheap; **host-side sampling is the bottleneck**, not the GPU. Every extra round
 trip through the sampler can cost more than the tokens it saves.
 
-Rule for this host: **always pass `--no-spec-draft-backend-sampling` with
-`--spec-type draft-mtp`.** Serialising a few draft candidates is not the
-expensive part; the per-step host sampling is.
+For these `n_max=3` tg32 measurements, `--no-spec-draft-backend-sampling` was
+required. The deployed service later switched to `n_max=2` with backend
+sampling enabled after eval_ha.py validation (8/8, ~980 ms average warm).
 
-The service unit already carries it:
+The measurements above were taken at `n_max=3` with backend sampling disabled.
+The service unit currently runs `n_max=2` with backend sampling enabled:
 
 ```
 --spec-type draft-mtp \
 -md /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf \
---spec-draft-n-max 3 \
---no-spec-draft-backend-sampling
+--spec-draft-n-max 2 \
+--spec-draft-backend-sampling
 ```
 
 ## 4. Draft-length sweep
@@ -118,8 +119,9 @@ Two things to read from this table:
   draft slot is not free — it is wasted verification work. Do not raise `n_max`
   "because it is a bigger number"; **6 and above lose**.
 
-`n_max=3` is the configured value: best measured throughput, and the third
-position is still accepted ~78% of the time.
+`n_max=3` was the best measured throughput in this sweep (backend sampling
+disabled); the deployed unit uses `n_max=2` with `--spec-draft-backend-sampling`
+(8/8 in `fixtures/eval_ha.py`, ~980 ms average warm latency).
 
 ## 5. Classic draft-model speculation loses
 
@@ -224,5 +226,7 @@ Compare against the same command without the spec flags for the baseline, and
 against `--spec-type draft-simple -md /opt/models/Qwen3.5-0.8B-Q4_K_M.gguf` for
 the losing classic-draft case.
 
-Always include `--no-spec-draft-backend-sampling`. Omitting it produces numbers
-**below** the no-speculation baseline and makes MTP look worthless.
+For this `n_max=3` sweep, include `--no-spec-draft-backend-sampling`. Omitting
+it produces numbers **below** the no-speculation baseline and makes MTP look
+worthless. (The current deployed unit uses `n_max=2` with backend sampling
+enabled — see §3.)

@@ -34,8 +34,8 @@ llama-server
   --jinja --metrics --reasoning off
   --spec-type draft-mtp
   -md /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf
-  --spec-draft-n-max 3
-  --no-spec-draft-backend-sampling
+  --spec-draft-n-max 2
+  --spec-draft-backend-sampling
   -t 6 -ngl 99
 ```
 
@@ -54,9 +54,10 @@ Two parts are mandatory and neither is optional machinery you can skip:
 - **The MTP GGUF** (`Qwen3.5-2B-MTP-Q4_K_M.gguf`, 25 blocks, 4 `nextn` tensors).
   The plain `Qwen3.5-2B-Q4_K_M.gguf` has **0 nextn tensors**, so `draft-mtp` has
   nothing to draft with.
-- **`--no-spec-draft-backend-sampling`.** The default backend sampling costs
-  ~17% (25.71 vs 41.35 t/s) — worse than no speculation. On this 7-CU part the
-  host-side sampler is the bottleneck, not the draft pass.
+- **MTP flags.** Early `llama-cli` tg32 measurements at `n_max=3` showed
+  backend sampling costing ~17% (25.71 vs 41.35 t/s). The deployed unit now
+  uses `--spec-draft-n-max 2` with `--spec-draft-backend-sampling`; see
+  [`docs/MTP.md`](docs/MTP.md) for the original measurements.
 
 Do not raise `--spec-draft-n-max` above 3: 6 measures **0.84x** (slower than
 baseline). Full sweep, the losing classic 0.8B draft result, and the

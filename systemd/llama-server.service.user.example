@@ -15,8 +15,8 @@ ExecStart=/opt/llama.cpp/build-vk/bin/llama-server \
   --jinja --metrics --reasoning off \
   --spec-type draft-mtp \
   -md /opt/models/Qwen3.5-2B-MTP-Q4_K_M.gguf \
-  --spec-draft-n-max 3 \
-  --no-spec-draft-backend-sampling \
+  --spec-draft-n-max 2 \
+  --spec-draft-backend-sampling \
   -t 6 -ngl 99
 # NOTE: --cache-reuse 256 is deliberately omitted. Qwen3.5 uses MROPE (n_pos_per_embd() > 1),
 # so llama_memory_can_shift() is false and cache_reuse is unsupported by this model.

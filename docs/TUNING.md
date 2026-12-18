@@ -222,8 +222,9 @@ grammar that forbids whitespace), not the backend, threads, or memory.
 Those 2171 ms are **pre-MTP**. The decode stage now runs through the model's
 trained MTP head: median tool-call latency **1500 ms → 966 ms**, 1.34x greedy and
 ~1.17x at temperature 0.7. The flags are in the unit and the measurements,
-draft-length sweep and the mandatory `--no-spec-draft-backend-sampling` are
-documented in [`MTP.md`](MTP.md).
+draft-length sweep and the backend-sampling measurements are documented in
+[`MTP.md`](MTP.md). The deployed unit uses `--spec-draft-n-max 2` with
+`--spec-draft-backend-sampling`.
 
 ---
 
