@@ -30,6 +30,7 @@ llama-server
   --alias home-assistant
   --host 0.0.0.0 --port 8090
   --ctx-size 16384 --parallel 1
+  --slot-save-path /var/cache/llama/slots
   -fa on -ctk q8_0 -ctv q8_0
   --jinja --metrics --reasoning off
   --spec-type draft-mtp
@@ -100,6 +101,15 @@ This unit is the **target MTP configuration** (`Qwen3.5-2B-MTP-Q4_K_M.gguf` plus
 the spec flags). The unit currently installed in `/etc` still points at the
 non-MTP model until this copy is applied; see [`docs/MTP.md`](docs/MTP.md) for
 what changes and how to verify it afterwards.
+
+The slot save directory must exist before the service starts (llama-server
+throws if `--slot-save-path` is missing). It lives under the unit's
+`CacheDirectory=llama` (`/var/cache/llama`, writable despite
+`ProtectSystem=strict`; ~168 MiB per 10k-token slot):
+
+```bash
+sudo install -d -o llama -g llama -m 0750 /var/cache/llama/slots
+```
 
 The unit runs as a dedicated system user `llama`. Create it if missing:
 

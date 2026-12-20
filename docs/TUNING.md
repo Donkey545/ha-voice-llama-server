@@ -247,6 +247,13 @@ user:
   cache. Without a writable cache dir, Mesa tries to `mkdir($HOME)` and fails
   under `ProtectHome`, which measured **41% slower startup**: model load went
   from **0.828 s to 1.398 s**. Keep all three settings together.
+- **`--slot-save-path /var/cache/llama/slots`** — enables
+  `POST /slots/{id}?action=save|restore` for base-prefill slot persistence.
+  The directory must be pre-created (`llama:llama`, mode `0750`) or
+  llama-server throws at startup; keep it under `CacheDirectory=llama` because
+  `ProtectSystem=strict` makes the rest of the filesystem read-only. A saved
+  slot is ~168 MiB for a 10k-token prompt; restore takes ~66–69 ms and skips
+  the prefill, not the ~35 s model weight load.
 
 `GGML_VK_VISIBLE_DEVICES=0` pins llama.cpp to the Vega 7 iGPU.
 

@@ -18,6 +18,7 @@ ExecStart=/opt/llama.cpp/build-vk/bin/llama-server \
   --alias home-assistant \
   --host 0.0.0.0 --port 8090 \
   --ctx-size 16384 --parallel 1 \
+  --slot-save-path /var/cache/llama/slots \
   -fa on -ctk q8_0 -ctv q8_0 \
   --jinja --metrics --reasoning off \
   --spec-type draft-mtp \
